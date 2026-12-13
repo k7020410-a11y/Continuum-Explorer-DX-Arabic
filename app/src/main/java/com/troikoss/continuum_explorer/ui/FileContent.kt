@@ -552,7 +552,7 @@ private fun FileGrid(
                          else PaddingValues(16.dp)
     ) {
         items(
-            items = appState.displayItems,
+            items = appState.displayItems.value,
             key = { item ->
                 when (item) {
                     is DisplayItem.File -> item.file.absolutePath

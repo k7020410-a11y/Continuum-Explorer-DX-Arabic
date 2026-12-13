@@ -26,6 +26,7 @@ import com.troikoss.continuum_explorer.providers.LocalProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -72,9 +73,11 @@ class FileExplorerState(
     // The processed and sorted list of files to display
     var files by mutableStateOf(emptyList<UniversalFile>())
 
-    // The display list — flat files or grouped with headers, depending on grouping toggle
-    val displayItems: List<DisplayItem>
-        get() = if (folderConfigs.isGroupingEnabled) groupFiles(files) else files.map { DisplayItem.File(it) }
+    // The display list is derived so grouping is not rebuilt on every recomposition.
+    // It tracks both the loaded file list and the grouping preference.
+    val displayItems: State<List<DisplayItem>> = derivedStateOf {
+        if (folderConfigs.isGroupingEnabled) groupFiles(files) else files.map { DisplayItem.File(it) }
+    }
 
     // Recycle bin metadata keyed by file name, populated only when in the recycle bin
     var recycleBinMetadata by mutableStateOf(emptyMap<String, RecycleBinMetadata>())
@@ -508,6 +511,10 @@ class FileExplorerState(
                 val skipSort = libraryItem == LibraryItem.Recent || (libraryItem == LibraryItem.Gallery && !appConfigs.isGalleryAlbumsEnabled)
                 Pair(if (skipSort) filteredList else sortFiles(filteredList, sortParams, meta), meta)
             }
+
+            // Navigation may have cancelled this load while the provider was reading.
+            // Do not publish stale results after the user has moved to another folder.
+            coroutineContext.ensureActive()
 
             withContext(Dispatchers.Main) {
                 folderConfigs.resolveViewMode(key)
