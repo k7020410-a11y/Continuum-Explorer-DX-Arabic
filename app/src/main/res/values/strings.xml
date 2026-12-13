@@ -210,6 +210,7 @@
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>
     <string name="settings_language_english">English</string>
+    <string name="settings_language_arabic">Arabic</string>
     <string name="settings_language_turkish">Turkish</string>
     <string name="settings_language_french">French</string>
     <string name="settings_language_portuguese">Portuguese</string>
