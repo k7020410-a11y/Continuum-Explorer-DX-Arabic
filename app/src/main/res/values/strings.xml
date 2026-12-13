@@ -453,6 +453,12 @@
     <string name="media_volume">Volume</string>
     <string name="media_loop">Loop</string>
     <string name="media_viewed">Viewed image</string>
+    <string name="internal_viewer_title">File Viewer</string>
+    <string name="internal_viewer_copy">Copy content</string>
+    <string name="internal_viewer_error">Unable to read file</string>
+    <string name="internal_viewer_missing_file">No file was provided</string>
+    <string name="internal_viewer_read_failed">Could not read this file</string>
+    <string name="internal_viewer_binary_patch">Binary patch preview</string>
     <string name="media_share_image_failed">Failed to share image</string>
     <string name="media_thumbnail">Thumbnail</string>
 

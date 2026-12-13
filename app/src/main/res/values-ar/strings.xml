@@ -449,4 +449,10 @@
     <string name="msg_archive_remote_unsupported">لا تتوفر إمكانية أرشفة مواقع الشبكة بعد.</string>
     <string name="msg_remote_trash_skipped">يتعذر نقل ملفات الشبكة إلى سلة المهملات. ستُحذف نهائيًا.</string>
     <string name="settings_about">حول التطبيق</string>
+    <string name="internal_viewer_title">عارض الملفات</string>
+    <string name="internal_viewer_copy">نسخ المحتوى</string>
+    <string name="internal_viewer_error">تعذر قراءة الملف</string>
+    <string name="internal_viewer_missing_file">لم يتم تحديد ملف</string>
+    <string name="internal_viewer_read_failed">تعذرت قراءة هذا الملف</string>
+    <string name="internal_viewer_binary_patch">معاينة Patch ثنائي</string>
 </resources>

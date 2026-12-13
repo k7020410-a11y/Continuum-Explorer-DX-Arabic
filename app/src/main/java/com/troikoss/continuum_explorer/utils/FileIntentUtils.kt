@@ -12,6 +12,7 @@ import com.troikoss.continuum_explorer.R
 import com.troikoss.continuum_explorer.managers.FileOperationsManager
 import com.troikoss.continuum_explorer.managers.OperationType
 import com.troikoss.continuum_explorer.model.UniversalFile
+import com.troikoss.continuum_explorer.ui.activities.InternalFileViewerActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -168,6 +169,11 @@ fun openRemoteFile(context: Context, scope: CoroutineScope, file: UniversalFile)
                 val cachedUri = FileProvider.getUriForFile(
                     context, context.packageName + ".provider", cached
                 )
+                val internalExtension = internalViewerExtension(file.name)
+                if (internalExtension != null) {
+                    launchInternalViewer(context, cachedUri, file.name, internalExtension)
+                    return@withContext
+                }
                 val intent = Intent(Intent.ACTION_VIEW).apply {
                     setDataAndType(cachedUri, mime ?: "*/*")
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -196,6 +202,12 @@ fun openFile(context: Context, file: UniversalFile) {
     if (file.provider.capabilities.isRemote) return // Must use openRemoteFile with a scope instead
 
     val uri = getUriForUniversalFile(context, file) ?: return
+
+    val internalExtension = internalViewerExtension(file.name)
+    if (internalExtension != null) {
+        launchInternalViewer(context, uri, file.name, internalExtension)
+        return
+    }
 
     if (file.name.endsWith(".apk", ignoreCase = true)) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -229,4 +241,22 @@ fun openFile(context: Context, file: UniversalFile) {
     } catch (_: Exception) {
         launchOpenWithIntent(context, uri)
     }
+}
+
+private fun internalViewerExtension(name: String): String? {
+    val extension = name.substringAfterLast('.', "").lowercase()
+    return extension.takeIf {
+        it in setOf("txt", "vtt", "srt", "ass", "ssa", "sub", "json", "patch", "diff", "ips", "bps", "ups", "xdelta")
+    }
+}
+
+private fun launchInternalViewer(context: Context, uri: Uri, title: String, extension: String) {
+    val intent = Intent(context, InternalFileViewerActivity::class.java).apply {
+        data = uri
+        putExtra(InternalFileViewerActivity.EXTRA_TITLE, title)
+        putExtra(InternalFileViewerActivity.EXTRA_EXTENSION, extension)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    context.startActivity(intent)
 }

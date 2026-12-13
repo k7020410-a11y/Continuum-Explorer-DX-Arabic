@@ -102,6 +102,13 @@
                 <data android:mimeType="video/*" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.activities.InternalFileViewerActivity"
+            android:exported="false"
+            android:label="@string/internal_viewer_title"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.FileExplorer2" />
         
         <provider
             android:name="androidx.core.content.FileProvider"
